@@ -1,0 +1,12 @@
+{
+  "name": "Pasukan Mini",
+  "short_name": "Pasukan Mini",
+  "description": "Pimpin tentara mainan di lantai kamar tidur.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2a1c12",
+  "theme_color": "#2a1c12",
+  "lang": "id"
+}

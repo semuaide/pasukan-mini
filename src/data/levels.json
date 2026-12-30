@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "game": "pasukan-mini",
+  "levels": [
+    {
+      "id": 1,
+      "name": "Kamar Tidur",
+      "theme": "kamar-tidur",
+      "difficulty": "mudah",
+      "camera": "isometric",
+      "seed": 1101,
+      "playable": true,
+      "objectives": [
+        { "type": "capture_zones", "target": 4 },
+        { "type": "defeat_boss", "target": 1 }
+      ],
+      "spawn": [0, 0, 5.0],
+      "layout": {
+        "room": "bedroom",
+        "floor": [28, 34],
+        "rug": { "x": 0, "z": 1.2, "w": 11.2, "d": 13.4 },
+        "gate": { "x": 0.05, "z": -7.55, "r": 2.3 },
+        "obstacles": [
+          { "x": -5.35, "z": -1.6, "r": 1.15 },
+          { "x": -5.15, "z": 2.15, "r": 1.05 },
+          { "x": -5.4, "z": 5.0, "r": 0.95 },
+          { "x": 5.55, "z": 5.6, "r": 0.85 },
+          { "x": 5.85, "z": -0.4, "r": 1.2 },
+          { "x": -4.8, "z": 6.8, "r": 1.0 },
+          { "x": 4.9, "z": 6.9, "r": 0.85 },
+          { "x": -6.15, "z": 6.9, "r": 1.9 },
+          { "x": 3.2, "z": 7.55, "r": 1.1 }
+        ]
+      },
+      "zones": [
+        { "id": 1, "name": "Pos Karpet", "x": 0.15, "z": 1.5, "r": 1.55 },
+        { "id": 2, "name": "Rak Buku", "x": -4.3, "z": -0.6, "r": 1.45 },
+        { "id": 3, "name": "Rel Kereta", "x": 4.6, "z": 0.8, "r": 1.45 },
+        { "id": 4, "name": "Kaki Kastel", "x": 0.2, "z": -4.5, "r": 1.5 }
+      ],
+      "recruits": [
+        { "kind": "box", "x": -3.6, "z": 5.8, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": -4.4, "z": 3.4, "units": [{ "type": "rifle", "n": 3 }] },
+        { "kind": "box", "x": 3.8, "z": 5.6, "units": [{ "type": "tank", "n": 1 }, { "type": "rifle", "n": 1 }] },
+        { "kind": "rescue", "x": 4.8, "z": -2.8, "units": [{ "type": "shield", "n": 2 }, { "type": "rifle", "n": 1 }] }
+      ],
+      "boss": { "name": "Robot Kaleng", "kind": "robot", "x": 0.1, "z": -5.0, "hp": 980 },
+      "rewards": { "coins": 180, "books": 3 },
+      "rules": { "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }] }
+    },
+    {
+      "id": 2,
+      "name": "Ruang Tamu",
+      "theme": "ruang-tamu",
+      "difficulty": "mudah",
+      "camera": "isometric",
+      "seed": 1102,
+      "playable": true,
+      "objectives": [
+        { "type": "capture_zones", "target": 4 },
+        { "type": "defeat_boss", "target": 1 }
+      ],
+      "spawn": [0, 0, 5.4],
+      "layout": {
+        "room": "living",
+        "gate": { "x": 0, "z": -7.25, "r": 2.15 },
+        "obstacles": [
+          { "x": -5.55, "z": 1.7, "r": 1.7 },
+          { "x": 4.25, "z": 2.2, "r": 1.5 },
+          { "x": 0.05, "z": 0.55, "r": 1.45 },
+          { "x": -5.3, "z": -3.4, "r": 0.9 },
+          { "x": 5.2, "z": -3.1, "r": 0.9 },
+          { "x": 5.5, "z": 5.7, "r": 0.85 },
+          { "x": -5.6, "z": 5.8, "r": 0.7 }
+        ]
+      },
+      "zones": [
+        { "id": 1, "name": "Karpet Depan", "x": 0.1, "z": 3.5, "r": 1.5 },
+        { "id": 2, "name": "Sisi Sofa", "x": -3.15, "z": -0.5, "r": 1.4 },
+        { "id": 3, "name": "Lampu Sudut", "x": 3.35, "z": -1.15, "r": 1.4 },
+        { "id": 4, "name": "Depan Televisi", "x": 0.05, "z": -4.35, "r": 1.5 }
+      ],
+      "recruits": [
+        { "kind": "box", "x": -3.2, "z": 5.7, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": 3.6, "z": 5.2, "units": [{ "type": "rifle", "n": 2 }] },
+        { "kind": "box", "x": -4.4, "z": -5.3, "units": [{ "type": "tank", "n": 1 }, { "type": "rifle", "n": 1 }] },
+        { "kind": "rescue", "x": 4.3, "z": -5.1, "units": [{ "type": "shield", "n": 2 }] }
+      ],
+      "boss": { "name": "Mobil Remot", "kind": "car", "x": 0, "z": -5.15, "hp": 1120 },
+      "rewards": { "coins": 220, "books": 3 },
+      "rules": {
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "packs": [
+          ["rifle", "rifle", "lobber", "shield"],
+          ["rifle", "lobber", "shield", "rifle"],
+          ["lobber", "rifle", "shield", "lobber", "rifle"],
+          ["rifle", "shield", "lobber", "tank"]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "Dapur",
+      "theme": "dapur",
+      "difficulty": "sedang",
+      "camera": "isometric",
+      "seed": 1103,
+      "playable": true,
+      "objectives": [
+        { "type": "capture_zones", "target": 4 },
+        { "type": "defeat_boss", "target": 1 }
+      ],
+      "spawn": [0.1, 0, 5.5],
+      "layout": {
+        "room": "kitchen",
+        "gate": { "x": 0, "z": -7.2, "r": 2.05 },
+        "obstacles": [
+          { "x": -5.85, "z": 3.2, "r": 1.55 },
+          { "x": 3.25, "z": 3.2, "r": 1.25 },
+          { "x": 0, "z": -0.7, "r": 1.55 },
+          { "x": -5.7, "z": -2.9, "r": 1.05 },
+          { "x": 5.6, "z": -3.3, "r": 1.0 }
+        ],
+        "hazards": [
+          { "x": 2.5, "z": 1.5, "r": 1.05, "period": 3.6 },
+          { "x": -2.7, "z": -3.3, "r": 1.1, "period": 4.0 },
+          { "x": 3.4, "z": -1.6, "r": 1.0, "period": 3.2 }
+        ]
+      },
+      "zones": [
+        { "id": 1, "name": "Lantai Depan", "x": 0.05, "z": 3.7, "r": 1.5 },
+        { "id": 2, "name": "Sisi Kulkas", "x": -3.25, "z": 1.15, "r": 1.4 },
+        { "id": 3, "name": "Dekat Kompor", "x": 3.35, "z": 0.35, "r": 1.4 },
+        { "id": 4, "name": "Meja Saji", "x": 0.1, "z": -4.15, "r": 1.45 }
+      ],
+      "recruits": [
+        { "kind": "box", "x": -3.0, "z": 5.8, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": 3.4, "z": 5.4, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "box", "x": -2.4, "z": -5.5, "units": [{ "type": "tank", "n": 1 }] },
+        { "kind": "rescue", "x": 2.6, "z": -5.4, "units": [{ "type": "shield", "n": 2 }, { "type": "rifle", "n": 1 }] }
+      ],
+      "boss": { "name": "Ketel Uap", "kind": "kettle", "x": 0, "z": -5.2, "hp": 1080 },
+      "rewards": { "coins": 260, "books": 3 },
+      "rules": {
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "packs": [
+          ["rifle", "mortar", "shield", "rifle"],
+          ["rifle", "rifle", "shield", "lobber"],
+          ["rifle", "mortar", "shield", "rifle"],
+          ["mortar", "shield", "tank", "rifle"]
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "Ruang Belajar",
+      "theme": "ruang-belajar",
+      "difficulty": "sedang",
+      "camera": "isometric",
+      "seed": 1104,
+      "playable": true,
+      "objectives": [
+        { "type": "capture_zones", "target": 4 },
+        { "type": "defeat_boss", "target": 1 }
+      ],
+      "spawn": [0, 0, 5.3],
+      "layout": {
+        "room": "study",
+        "gate": { "x": 0, "z": -7.05, "r": 2.2 },
+        "obstacles": [
+          { "x": -6.15, "z": 0.15, "r": 1.7 },
+          { "x": 5.55, "z": 2.35, "r": 1.55 },
+          { "x": 5.0, "z": 5.1, "r": 0.85 },
+          { "x": -5.1, "z": 5.3, "r": 0.85 },
+          { "x": 2.3, "z": -3.1, "r": 0.7 },
+          { "x": -2.4, "z": -2.6, "r": 0.65 }
+        ]
+      },
+      "zones": [
+        { "id": 1, "name": "Karpet Belajar", "x": 0.05, "z": 3.45, "r": 1.5 },
+        { "id": 2, "name": "Rak Kiri", "x": -3.35, "z": -0.85, "r": 1.4 },
+        { "id": 3, "name": "Rak Kanan", "x": 3.4, "z": -0.45, "r": 1.4 },
+        { "id": 4, "name": "Depan Meja", "x": 0.05, "z": -4.35, "r": 1.45 }
+      ],
+      "recruits": [
+        { "kind": "box", "x": -2.8, "z": 5.9, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": 3.1, "z": 5.6, "units": [{ "type": "rifle", "n": 3 }] },
+        { "kind": "box", "x": -4.0, "z": -5.3, "units": [{ "type": "tank", "n": 1 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": 4.0, "z": -5.2, "units": [{ "type": "rifle", "n": 2 }] }
+      ],
+      "boss": { "name": "Lampu Belajar", "kind": "lamp", "x": 0, "z": -5.05, "hp": 1280 },
+      "rewards": { "coins": 300, "books": 3 },
+      "rules": {
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "packs": [
+          ["sniper", "rifle", "shield", "rifle"],
+          ["rifle", "sniper", "shield", "mortar"],
+          ["sniper", "rifle", "shield", "sniper", "lobber"],
+          ["sniper", "shield", "tank", "mortar"]
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "name": "Ruang Bermain",
+      "theme": "ruang-bermain",
+      "difficulty": "sulit",
+      "camera": "isometric",
+      "seed": 1105,
+      "playable": true,
+      "objectives": [
+        { "type": "capture_zones", "target": 4 },
+        { "type": "defeat_boss", "target": 1 }
+      ],
+      "spawn": [0, 0, 5.4],
+      "layout": {
+        "room": "playroom",
+        "gate": { "x": 0, "z": -7.15, "r": 2.1 },
+        "obstacles": [
+          { "x": -5.7, "z": -1.85, "r": 2.0 },
+          { "x": 5.5, "z": 1.2, "r": 1.4 },
+          { "x": 2.75, "z": -3.7, "r": 1.25 },
+          { "x": -5.3, "z": 4.6, "r": 1.05 },
+          { "x": 5.6, "z": 5.6, "r": 0.85 }
+        ],
+        "hazards": [
+          { "x": -1.6, "z": 1.8, "r": 0.72, "period": 4.2, "ax": 3.2, "az": 0.4 },
+          { "x": 1.4, "z": -2.4, "r": 0.72, "period": 3.8, "ax": -2.8, "az": 1.1 },
+          { "x": 0.2, "z": -0.2, "r": 0.68, "period": 4.6, "ax": 2.4, "az": -1.6 }
+        ]
+      },
+      "zones": [
+        { "id": 1, "name": "Matras Depan", "x": 0.1, "z": 3.55, "r": 1.5 },
+        { "id": 2, "name": "Kolam Bola", "x": -3.15, "z": 0.7, "r": 1.4 },
+        { "id": 3, "name": "Menara Balok", "x": 3.15, "z": -0.7, "r": 1.4 },
+        { "id": 4, "name": "Depan Peti", "x": 0.05, "z": -4.4, "r": 1.45 }
+      ],
+      "recruits": [
+        { "kind": "box", "x": -2.6, "z": 5.8, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] },
+        { "kind": "rescue", "x": 3.0, "z": 5.5, "units": [{ "type": "rifle", "n": 2 }, { "type": "tank", "n": 1 }] },
+        { "kind": "box", "x": -3.8, "z": -5.4, "units": [{ "type": "shield", "n": 2 }] },
+        { "kind": "rescue", "x": 3.6, "z": -5.3, "units": [{ "type": "rifle", "n": 2 }, { "type": "shield", "n": 1 }] }
+      ],
+      "boss": { "name": "Kotak Kejut", "kind": "jack", "x": 0, "z": -5.1, "hp": 1380 },
+      "rewards": { "coins": 360, "books": 3 },
+      "rules": {
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "packs": [
+          ["jumper", "rifle", "shield", "rifle"],
+          ["jumper", "sniper", "shield", "rifle"],
+          ["jumper", "mortar", "shield", "jumper", "rifle"],
+          ["jumper", "tank", "sniper", "shield"]
+        ]
+      }
+    }
+  ]
+}
