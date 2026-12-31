@@ -15,6 +15,7 @@ import { BOOKS, claimRun, grantCard, grantFullBook, pickOpenBook, type Book, typ
 import booksData from "./data/books.json";
 import { adaptLevel, challengeMul, helpActive, recordRun } from "./core/adaptive";
 import { sound } from "./core/audio";
+import { applyAppViewport, bindVisibleViewport } from "./core/viewport";
 
 const BOOKS_LIST = booksData as Book[];
 void BOOKS;
@@ -29,6 +30,7 @@ sound.musicOn = S().settings.music;
 sound.sfxOn = S().settings.sfx;
 
 let eng: Engine;
+applyAppViewport();
 try {
   eng = new Engine(canvas);
   eng.setQuality(S().settings.quality);
@@ -59,14 +61,6 @@ const uji = new URLSearchParams(location.search).has("uji");
 function fmt(n: number) { return Math.round(n).toLocaleString("id-ID"); }
 function bookOf(id: string) { return BOOKS_LIST.find((b) => b.id === id)!; }
 function cover(b: Book) { return `<img src="./${b.cover}" alt="Sampul ${b.title}" loading="lazy" />`; }
-
-async function goFull() {
-  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-  try {
-    if (!document.fullscreenElement) await (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.());
-  } catch { /* beberapa peramban menolak */ }
-  try { await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("portrait"); } catch { /* abaikan */ }
-}
 
 function showMenu() {
   sim = null; view?.dispose(); view = null; paused = false; ended = false;
@@ -160,6 +154,7 @@ function startLevel(level: LevelDef) {
   banner = ""; bannerT = 0;
   runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   sound.unlock();
+  sound.play("start");
   renderHud(true);
 }
 
@@ -302,12 +297,12 @@ ui.addEventListener("click", (ev) => {
   if (!b) return;
   sound.unlock(); sound.play("click");
   const a = b.dataset.a!;
-  if (a === "play") { void goFull(); startLevel(continueLevel()); }
-  if (a === "retry") { void goFull(); startLevel(currentLevel); }
-  if (a === "next") { void goFull(); startLevel(LEVELS[Math.min(4, currentLevel.id)] ?? LEVELS[4]); }
+  if (a === "play") startLevel(continueLevel());
+  if (a === "retry") startLevel(currentLevel);
+  if (a === "next") startLevel(LEVELS[Math.min(4, currentLevel.id)] ?? LEVELS[4]);
   if (a === "start") {
     const lv = LEVELS[Number(b.dataset.v) - 1];
-    if (lv?.playable && S().unlockedLevels.includes(lv.id)) { void goFull(); startLevel(lv); }
+    if (lv?.playable && S().unlockedLevels.includes(lv.id)) startLevel(lv);
   }
   if (a === "levels") showLevels();
   if (a === "books") showBooks(sim && ended ? "menu" : "menu");
@@ -366,7 +361,10 @@ const pool: HTMLDivElement[] = [];
 const proj = new THREE.Vector3();
 let hudAcc = 0;
 
+bindVisibleViewport(() => eng.resize());
+
 eng.onFrame = (dt) => {
+  sound.keepAlive();
   if (sim && view && !paused) {
     if (uji) drive(sim);
     else keyInput();
@@ -394,7 +392,7 @@ eng.onFrame = (dt) => {
     const d = pool[i], n = list[i];
     if (!n) { d.style.display = "none"; continue; }
     proj.set(n.x, n.y + n.t * 1.2, n.z).project(eng.camera);
-    const x = (proj.x * 0.5 + 0.5) * innerWidth, y = (-proj.y * 0.5 + 0.5) * innerHeight;
+    const x = (proj.x * 0.5 + 0.5) * canvas.clientWidth, y = (-proj.y * 0.5 + 0.5) * canvas.clientHeight;
     d.style.display = "block";
     d.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     d.style.opacity = String(Math.max(0, 1 - n.t / 0.7));
@@ -405,7 +403,9 @@ eng.onFrame = (dt) => {
 
 document.addEventListener("visibilitychange", () => { if (document.hidden) { paused = true; store.save(); sound.suspend(); } else sound.resume(); });
 addEventListener("pagehide", () => store.save());
-addEventListener("pointerdown", () => sound.unlock(), { capture: true });
+for (const ev of ["pointerdown", "pointerup", "touchend", "click"] as const) {
+  addEventListener(ev, () => sound.unlock(), { capture: true });
+}
 
 showMenu();
 if (store.notice) hint = store.notice;

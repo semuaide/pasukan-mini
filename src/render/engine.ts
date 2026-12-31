@@ -29,7 +29,6 @@ export class Engine {
     this.fx = new Fx(this.world.scene);
     this.parts = new Particles(this.world.scene);
     this.resize();
-    window.addEventListener("resize", this.resize);
     this.loop();
   }
 
@@ -43,7 +42,8 @@ export class Engine {
   }
 
   resize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = Math.max(1, this.canvas.clientWidth || window.visualViewport?.width || window.innerWidth);
+    const h = Math.max(1, this.canvas.clientHeight || window.visualViewport?.height || window.innerHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.fov = w / h < 0.7 ? 52 : 46;
@@ -79,7 +79,6 @@ export class Engine {
 
   dispose() {
     cancelAnimationFrame(this.raf);
-    window.removeEventListener("resize", this.resize);
     this.renderer.dispose();
   }
 }

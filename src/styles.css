@@ -4,16 +4,22 @@
   --gold: #f0c14a;
   --glass: rgba(28, 20, 14, 0.72);
   --line: rgba(255, 236, 210, 0.22);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body, #app {
-  margin: 0; height: 100%; height: 100dvh; overflow: hidden;
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
   background: #2a1c12; color: var(--cream);
   font-family: "Plus Jakarta Sans", "Fredoka", system-ui, sans-serif;
   overscroll-behavior: none;
 }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
-#app { position: fixed; inset: 0; user-select: none; touch-action: none; }
+#app {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  overflow: hidden; user-select: none; touch-action: none;
+  background: #2a1c12;
+}
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #nums { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dmg {
@@ -25,10 +31,11 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 .menu, .sheet, .end, .modal {
   position: absolute; inset: 0; pointer-events: auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  padding: max(16px, var(--sat)) 16px max(16px, var(--sab));
 }
 .menu {
   display: flex; flex-direction: column; justify-content: flex-end;
+  overflow: auto;
   background: linear-gradient(180deg, rgba(42,28,18,.15), rgba(42,28,18,.55) 45%, rgba(28,18,12,.88));
 }
 .badge {
@@ -37,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   background: rgba(28,20,14,.62); border: 1px solid rgba(240,193,74,.45);
 }
 .badge i { width: 7px; height: 7px; border-radius: 50%; background: #f0c14a; box-shadow: 0 0 8px #f0c14a; }
-.logo { margin: 10px 0 4px; text-align: center; font: 800 42px/0.95 Fredoka, sans-serif; color: #fff8ea; text-shadow: 0 3px 0 #8a5a20, 0 8px 18px rgba(0,0,0,.35); }
+.logo { margin: 10px 0 4px; text-align: center; font: 800 clamp(32px, 7.2vh, 42px)/0.95 Fredoka, sans-serif; color: #fff8ea; text-shadow: 0 3px 0 #8a5a20, 0 8px 18px rgba(0,0,0,.35); }
 .logo span { display: block; color: #f0c14a; }
 .tagline { text-align: center; margin: 0 0 14px; font-weight: 700; color: #ffe9c8; text-shadow: 0 1px 4px #000; }
 .dock {
@@ -58,7 +65,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .hud { position: absolute; inset: 0; }
 .touch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
 .top {
-  position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
+  position: absolute; left: 12px; right: 12px; top: calc(10px + var(--sat));
   display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
 }
 .pill {
@@ -68,7 +75,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   box-shadow: 0 6px 16px rgba(0,0,0,.22);
 }
 .pill .star { color: var(--gold); }
-.hpwrap { position: absolute; left: 12px; top: calc(58px + env(safe-area-inset-top)); width: 196px; }
+.hpwrap { position: absolute; left: 12px; top: calc(58px + var(--sat)); width: 196px; }
 .hpbar { height: 10px; border-radius: 99px; background: rgba(20,12,8,.55); overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
 .hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #e25a45, #f0c14a); }
 .squad { margin-top: 6px; font: 700 12px Fredoka, sans-serif; color: #fff6e8; text-shadow: 0 1px 3px #000; }
@@ -86,13 +93,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   background: linear-gradient(90deg, transparent, rgba(28,18,12,.78), transparent);
   font: 800 20px Fredoka, sans-serif; pointer-events: none;
 }
-.bossbar { position: absolute; left: 16px; right: 16px; top: calc(96px + env(safe-area-inset-top)); }
+.bossbar { position: absolute; left: 16px; right: 16px; top: calc(96px + var(--sat)); }
 .bossbar b { display: block; font: 800 12px Fredoka, sans-serif; margin-bottom: 4px; text-shadow: 0 1px 3px #000; }
 .bossbar .track { height: 12px; border-radius: 6px; background: rgba(30,10,8,.75); border: 1px solid #e25a45; overflow: hidden; }
 .bossbar i { display: block; height: 100%; background: linear-gradient(90deg, #d6453a, #f0a03a); }
 
 .joy {
-  position: absolute; left: 78px; bottom: calc(78px + env(safe-area-inset-bottom));
+  position: absolute; left: 78px; bottom: calc(78px + var(--sab));
   width: 118px; height: 118px; margin: 0 0 -59px -59px; border-radius: 50%;
   border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12);
   box-shadow: inset 0 0 18px rgba(255,255,255,.08);
@@ -108,8 +115,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   font: 800 13px Fredoka, sans-serif; color: #fff; border: 3px solid rgba(255,255,255,.35);
   box-shadow: 0 8px 18px rgba(0,0,0,.28);
 }
-.act.jurus { bottom: calc(118px + env(safe-area-inset-bottom)); background: radial-gradient(circle at 35% 30%, #c9a0ff, #7a3ad6 70%); }
-.act.gabung { bottom: calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(circle at 35% 30%, #8be07a, #2f9a3a 72%); }
+.act.jurus { bottom: calc(118px + var(--sab)); background: radial-gradient(circle at 35% 30%, #c9a0ff, #7a3ad6 70%); }
+.act.gabung { bottom: calc(24px + var(--sab)); background: radial-gradient(circle at 35% 30%, #8be07a, #2f9a3a 72%); }
 .act small { font-size: 22px; line-height: 1; }
 .act .ico { width: 28px; height: 28px; }
 .act.cool { filter: grayscale(.4) brightness(.8); }
@@ -120,7 +127,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 .sheet, .end, .modal { background: rgba(28,18,12,.72); backdrop-filter: blur(6px); overflow: auto; }
 .panel {
-  width: min(420px, 100%); margin: 8vh auto 0; padding: 16px; border-radius: 20px;
+  width: min(420px, 100%); margin: min(8vh, 36px) auto 0; padding: 16px; border-radius: 20px;
   background: linear-gradient(180deg, #4a3422, #2a1c12); border: 1px solid rgba(240,193,74,.28);
 }
 .panel h2 { margin: 0 0 8px; font: 800 26px Fredoka, sans-serif; }
