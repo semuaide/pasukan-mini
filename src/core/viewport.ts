@@ -64,7 +64,12 @@ export function applyAppViewport(): VisibleBox {
 }
 
 export function bindVisibleViewport(onChange: () => void) {
+  let last = "";
   const sync = () => {
+    const box = readVisibleViewport();
+    const key = `${box.width}x${box.height}@${box.offsetLeft},${box.offsetTop}`;
+    if (key === last) return;
+    last = key;
     applyAppViewport();
     onChange();
   };

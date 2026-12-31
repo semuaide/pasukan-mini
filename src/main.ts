@@ -55,6 +55,8 @@ let banner = "";
 let bannerT = 0;
 let currentLevel = LEVELS[0];
 let joy: { id: number; x: number; y: number; dx: number; dy: number } | null = null;
+let hudRebuildPending = false;
+let joyWindowBound = false;
 const keys = new Set<string>();
 const uji = new URLSearchParams(location.search).has("uji");
 
@@ -160,6 +162,10 @@ function startLevel(level: LevelDef) {
 
 function renderHud(rebuild = false) {
   if (!sim) return;
+  if (rebuild && joy && ui.querySelector(".hud")) {
+    hudRebuildPending = true;
+    rebuild = false;
+  }
   const h = sim.hud();
   if (!rebuild && ui.querySelector(".hud")) {
     const hp = ui.querySelector(".hpbar i") as HTMLElement | null;
@@ -211,17 +217,53 @@ function renderHud(rebuild = false) {
   bindTouch();
 }
 
-function bindTouch() {
+function setKnob(dx: number, dy: number) {
+  const knob = ui.querySelector(".joy-knob") as HTMLElement | null;
+  if (knob) knob.style.transform = `translate(${dx}px,${dy}px)`;
+}
+
+function releaseJoy(pointerId?: number) {
+  if (!joy) return;
+  if (pointerId != null && pointerId !== joy.id) return;
+  const id = joy.id;
+  joy = null;
+  if (sim) sim.input = { x: 0, z: 0 };
+  setKnob(0, 0);
   const touch = document.getElementById("touch");
-  if (!touch) return;
+  try {
+    if (touch?.hasPointerCapture(id)) touch.releasePointerCapture(id);
+  } catch { /* capture already lost */ }
+  if (hudRebuildPending) {
+    hudRebuildPending = false;
+    renderHud(true);
+  }
+}
+
+function bindJoyWindow() {
+  if (joyWindowBound) return;
+  joyWindowBound = true;
+  const end = (ev: PointerEvent) => releaseJoy(ev.pointerId);
+  addEventListener("pointerup", end, true);
+  addEventListener("pointercancel", end, true);
+  addEventListener("lostpointercapture", end, true);
+}
+
+function bindTouch() {
+  bindJoyWindow();
+  if (ui.dataset.joyBound === "1") return;
+  ui.dataset.joyBound = "1";
   const R = 52;
-  touch.onpointerdown = (ev) => {
+  ui.addEventListener("pointerdown", (ev) => {
+    const touch = (ev.target as HTMLElement).closest("#touch");
+    if (!touch || !sim || paused) return;
     sound.unlock();
-    if (!sim || paused || joy) return;
+    if (joy && joy.id !== ev.pointerId) releaseJoy();
     joy = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0 };
+    sim.input = { x: 0, z: 0 };
+    setKnob(0, 0);
     touch.setPointerCapture(ev.pointerId);
-  };
-  touch.onpointermove = (ev) => {
+  });
+  ui.addEventListener("pointermove", (ev) => {
     if (!joy || ev.pointerId !== joy.id || !sim) return;
     let dx = ev.clientX - joy.x, dy = ev.clientY - joy.y;
     const l = Math.hypot(dx, dy);
@@ -229,16 +271,8 @@ function bindTouch() {
     joy.dx = dx; joy.dy = dy;
     const mapped = screenToWorld(dx / R, dy / R);
     sim.input.x = mapped.x; sim.input.z = mapped.z;
-    const knob = ui.querySelector(".joy-knob") as HTMLElement | null;
-    if (knob) knob.style.transform = `translate(${dx}px,${dy}px)`;
-  };
-  const up = (ev: PointerEvent) => {
-    if (!joy || ev.pointerId !== joy.id) return;
-    joy = null;
-    if (sim) sim.input = { x: 0, z: 0 };
-  };
-  touch.onpointerup = up;
-  touch.onpointercancel = up;
+    setKnob(dx, dy);
+  });
 }
 
 function rewardText(r: BookReward) {
@@ -292,11 +326,13 @@ function finish(win: boolean) {
   </div></div>`;
 }
 
-ui.addEventListener("click", (ev) => {
+function onUiAction(ev: Event) {
   const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-a]");
   if (!b) return;
-  sound.unlock(); sound.play("click");
   const a = b.dataset.a!;
+  if (ev.type === "pointerup" && a !== "jurus" && a !== "gabung") return;
+  if (ev.type === "click" && (a === "jurus" || a === "gabung")) return;
+  sound.unlock(); sound.play("click");
   if (a === "play") startLevel(continueLevel());
   if (a === "retry") startLevel(currentLevel);
   if (a === "next") startLevel(LEVELS[Math.min(4, currentLevel.id)] ?? LEVELS[4]);
@@ -310,6 +346,7 @@ ui.addEventListener("click", (ev) => {
   if (a === "menu") showMenu();
   if (a === "read") showBook(b.dataset.v!, "books");
   if (a === "pause" && sim) {
+    releaseJoy();
     paused = true;
     ui.insertAdjacentHTML("beforeend", `<div class="modal hit"><div class="panel"><h2>Jeda</h2><button class="go" data-a="resume">Lanjutkan</button><button class="btn" data-a="menu">Ke Menu</button></div></div>`);
   }
@@ -328,7 +365,10 @@ ui.addEventListener("click", (ev) => {
     S().settings.quality = order[(i + 1) % order.length];
     eng.setQuality(S().settings.quality); store.save(); showSettings();
   }
-});
+}
+
+ui.addEventListener("click", onUiAction);
+ui.addEventListener("pointerup", onUiAction);
 
 addEventListener("keydown", (ev) => {
   const k = ev.key.toLowerCase();
