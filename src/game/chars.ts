@@ -80,15 +80,15 @@ function skinMat(map: THREE.Texture) {
 export function makeSoldier(kind: SoldierKind, team: Team, rank = 1): ActorView {
   const root = new THREE.Group();
   const body = group(root);
-  const scale = (kind === "shield" ? 1.08 : kind === "mortar" ? 1.12 : 1) * (rank > 1 ? 1.32 : 1);
+  const scale = (kind === "shield" ? 1.08 : kind === "mortar" ? 1.12 : 1) * (rank >= 3 ? 1.78 : rank > 1 ? 1.52 : 1);
   root.scale.setScalar(scale * 1.32);
-  blobShadow(rank > 1 ? 1.45 : 1.15, root);
+  blobShadow(rank > 1 ? 1.7 : 1.15, root);
 
   const enemySuit: Record<SoldierKind, number> = { rifle: 0xb08958, shield: 0xb08958, lobber: 0x8a5aa8, mortar: 0xc46a32, sniper: 0x4d6f8a, jumper: 0xc45a78 };
   const enemyHelm: Record<SoldierKind, number> = { rifle: 0x8d6a3c, shield: 0x8d6a3c, lobber: 0x6a3f86, mortar: 0x8a4520, sniper: 0x345066, jumper: 0x8a3450 };
-  const suit = team === "ally" ? (kind === "shield" ? 0x2f8a36 : 0x3aa03a) : enemySuit[kind];
-  const suitD = team === "ally" ? 0x246828 : 0x5a3a28;
-  const helm = team === "ally" ? 0x2c7a32 : enemyHelm[kind];
+  const suit = team === "ally" ? (rank >= 3 ? 0x1f6f8a : rank > 1 ? 0x1f7a62 : kind === "shield" ? 0x2f8a36 : 0x3aa03a) : enemySuit[kind];
+  const suitD = team === "ally" ? (rank > 1 ? 0x145844 : 0x246828) : 0x5a3a28;
+  const helm = team === "ally" ? (rank > 1 ? 0xf0c14a : 0x2c7a32) : enemyHelm[kind];
   const plasticSuit = plastic(suit, { roughness: 0.24, clearcoat: 1 });
   const plasticDark = plastic(suitD, { roughness: 0.3 });
   const plasticHelm = plastic(helm, { roughness: 0.22, clearcoat: 1 });
@@ -166,6 +166,12 @@ export function makeSoldier(kind: SoldierKind, team: Team, rank = 1): ActorView 
   mesh(G.cyl(0.33, 0.34, 0.045, 20), plasticHelm, head, 0, 0.1, -0.01);
   mesh(G.sph(0.055), plastic(0xe8d7a8), head, 0, 0.36, -0.02);
   mesh(G.tor(0.2, 0.016, Math.PI), plasticDark, head, 0, -0.1, 0.02).rotation.x = 0.55;
+  if (rank > 1) {
+    mesh(G.rbox(0.58, 0.08, 0.38, 0.03), plastic(0xf0c14a, { clearcoat: 1 }), torso, 0, 0.18, 0.02);
+    const star = mesh(G.cyl(rank >= 3 ? 0.13 : 0.1, rank >= 3 ? 0.13 : 0.1, 0.05, 5), plastic(0xffe08a, { clearcoat: 1 }), head, 0, 0.42, 0.02);
+    star.rotation.x = Math.PI / 2;
+    if (rank >= 3) mesh(G.rbox(0.16, 0.34, 0.08, 0.03), plastic(0xf0c14a), torso, 0.28, 0.34, -0.08);
+  }
 
   const bar = hpBar(root, 1.7);
   let t = 0, ph = 0, flashT = 0;
@@ -287,10 +293,10 @@ export function makeHero(): ActorView {
 export function makeTank(team: Team, rank = 1): ActorView {
   const root = new THREE.Group();
   const body = group(root);
-  const scale = rank > 1 ? 1.48 : 1.22;
+  const scale = rank >= 3 ? 1.82 : rank > 1 ? 1.62 : 1.22;
   root.scale.setScalar(scale);
   blobShadow(1.55, root);
-  const col = team === "ally" ? 0x3a9438 : 0xb89252;
+  const col = team === "ally" ? (rank > 1 ? 0x1f7a62 : 0x3a9438) : 0xb89252;
   const dark = team === "ally" ? 0x276828 : 0x7a5c30;
   const hull = plastic(col, { clearcoat: 1, roughness: 0.24 });
   const track = plastic(0x243024);
@@ -305,6 +311,11 @@ export function makeTank(team: Team, rank = 1): ActorView {
   const turret = group(body, 0, 0.6, -0.06);
   mesh(G.rbox(0.74, 0.32, 0.74, 0.12), plastic(dark, { clearcoat: 0.9 }), turret, 0, 0.14, 0);
   mesh(G.cyl(0.18, 0.2, 0.14, 16), hull, turret, 0, 0.36, 0);
+  if (rank > 1) {
+    mesh(G.rbox(0.8, 0.06, 0.8, 0.03), plastic(0xf0c14a, { clearcoat: 1 }), turret, 0, 0.02, 0);
+    const star = mesh(G.cyl(0.1, 0.1, 0.05, 5), plastic(0xffe08a), turret, 0, 0.48, 0);
+    star.rotation.x = Math.PI / 2;
+  }
   const barrel = mesh(G.cyl(0.07, 0.08, 0.85, 12), plastic(dark), turret, 0, 0.18, 0.58);
   barrel.rotation.x = Math.PI / 2;
   const face = mesh(G.sph(0.16, 14), skinMat(team === "ally" ? faceAlly : faceEnemy), body, 0, 0.42, 0.74);

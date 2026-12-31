@@ -108,7 +108,12 @@ class Sound {
     if (name === "hit" && this.ok("hit", 0.04)) this.tone(320, 140, 0.06, "triangle", 0.18);
     if (name === "ko" && this.ok("ko", 0.06)) { this.noise(0.14, 1900, 300, 0.24); this.tone(460, 110, 0.14, "sine", 0.22); }
     if (name === "capture" && this.ok("cap", 0.2)) [0, 4, 7, 12].forEach((s, i) => this.tone(523 * Math.pow(2, s / 12), 523 * Math.pow(2, s / 12), 0.16, "triangle", 0.2, i * 0.07));
-    if (name === "merge" && this.ok("merge", 0.2)) { this.tone(330, 780, 0.22, "sine", 0.26); this.tone(660, 1320, 0.18, "triangle", 0.16, 0.08); }
+    if (name === "merge" && this.ok("merge", 0.2)) {
+      this.tone(392, 784, 0.18, "triangle", 0.28);
+      this.tone(523, 1046, 0.2, "sine", 0.22, 0.08);
+      this.tone(659, 1318, 0.24, "triangle", 0.2, 0.16);
+      this.noise(0.16, 1800, 400, 0.12);
+    }
     if (name === "jurus" && this.ok("jurus", 0.25)) { this.tone(220, 80, 0.4, "sine", 0.34); this.noise(0.35, 2800, 240, 0.3); this.tone(740, 1100, 0.22, "triangle", 0.2, 0.05); }
     if (name === "recruit" && this.ok("rec", 0.15)) { this.tone(560, 840, 0.13, "triangle", 0.22); this.tone(840, 1120, 0.15, "sine", 0.16, 0.08); }
     if (name === "warn" && this.ok("warn", 0.28)) { this.tone(700, 700, 0.1, "square", 0.16); this.tone(700, 700, 0.1, "square", 0.16, 0.14); }

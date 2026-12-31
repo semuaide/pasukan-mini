@@ -57,12 +57,20 @@ let currentLevel = LEVELS[0];
 let joy: { id: number; x: number; y: number; dx: number; dy: number } | null = null;
 let hudRebuildPending = false;
 let joyWindowBound = false;
+let toastT = 0;
 const keys = new Set<string>();
 const uji = new URLSearchParams(location.search).has("uji");
 
 function fmt(n: number) { return Math.round(n).toLocaleString("id-ID"); }
 function bookOf(id: string) { return BOOKS_LIST.find((b) => b.id === id)!; }
 function cover(b: Book) { return `<img src="./${b.cover}" alt="Sampul ${b.title}" loading="lazy" />`; }
+
+function showToast(text: string) {
+  toastT = 1.8;
+  const existing = ui.querySelector(".toast");
+  if (existing) existing.textContent = text;
+  else ui.insertAdjacentHTML("beforeend", `<div class="toast">${text}</div>`);
+}
 
 function showMenu() {
   sim = null; view?.dispose(); view = null; paused = false; ended = false;
@@ -188,7 +196,13 @@ function renderHud(rebuild = false) {
       else ui.querySelector(".hud")?.insertAdjacentHTML("beforeend", `<div class="banner">${banner}</div>`);
     } else ban?.remove();
     ui.querySelector(".jurus")?.classList.toggle("cool", h.jurus > 0);
-    ui.querySelector(".gabung")?.classList.toggle("cool", !h.merge);
+    const gabung = ui.querySelector(".gabung");
+    gabung?.classList.toggle("cool", !h.merge);
+    gabung?.classList.toggle("ready", h.merge);
+    const badge = gabung?.querySelector(".badge-n");
+    if (badge) badge.textContent = h.merging ? "…" : h.merge ? "3" : `${h.mergeHave}/3`;
+    const need = gabung?.querySelector(".need");
+    if (need) need.textContent = h.merging ? "gabung" : h.merge ? "siap" : "butuh 3";
     const cd = ui.querySelector(".jurus .cd") as HTMLElement | null;
     if (cd) cd.style.setProperty("--p", (h.jurus / h.jurusMax) * 360 + "deg");
     if (h.boss >= 0 && !ui.querySelector(".bossbar")) renderHud(true);
@@ -211,8 +225,10 @@ function renderHud(rebuild = false) {
       <div class="joy" style="${left ? "left:auto;right:78px" : ""}"><div class="joy-knob" style="transform:translate(${joy?.dx ?? 0}px,${joy?.dy ?? 0}px)"></div></div>
       <button class="act jurus hit ${h.jurus > 0 ? "cool" : ""}" data-a="jurus" style="${left ? "right:auto;left:18px" : ""}"><span class="cd" style="--p:${(h.jurus / h.jurusMax) * 360}deg"></span>
         <svg class="ico" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 10-14h-7z"/></svg>Jurus</button>
-      <button class="act gabung hit ${h.merge ? "" : "cool"}" data-a="gabung" style="${left ? "right:auto;left:18px" : ""}">
-        <svg class="ico" viewBox="0 0 24 24" fill="#fff"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="8.5" r="3.1"/><path d="M4 19c.4-2.6 2.2-4 4.5-4h7c2.3 0 4.1 1.4 4.5 4v1H4v-1z"/></svg>Gabung</button>
+      <button class="act gabung hit ${h.merge ? "ready" : "cool"}" data-a="gabung" style="${left ? "right:auto;left:18px" : ""}">
+        <span class="badge-n">${h.merging ? "…" : h.merge ? "3" : `${h.mergeHave}/3`}</span>
+        <svg class="ico" viewBox="0 0 24 24" fill="#fff"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="8.5" r="3.1"/><path d="M4 19c.4-2.6 2.2-4 4.5-4h7c2.3 0 4.1 1.4 4.5 4v1H4v-1z"/></svg>Gabung
+        <small class="need">${h.merging ? "gabung" : h.merge ? "siap" : "butuh 3"}</small></button>
     </div>`;
   bindTouch();
 }
@@ -352,7 +368,10 @@ function onUiAction(ev: Event) {
   }
   if (a === "resume") { paused = false; renderHud(true); }
   if (a === "jurus") sim?.doJurus();
-  if (a === "gabung") sim?.gabung();
+  if (a === "gabung") {
+    if (!sim?.gabung()) showToast(sim?.canMerge() ? "Gabung sedang berjalan" : "Butuh 3 prajurit sejenis");
+    else renderHud();
+  }
   if (a === "tog") {
     const k = b.dataset.v as "music" | "sfx" | "vibration" | "leftHanded" | "reduceMotion";
     S().settings[k] = !S().settings[k];
@@ -375,7 +394,9 @@ addEventListener("keydown", (ev) => {
   if (k === "escape" && sim && !ended) { paused = !paused; if (!paused) renderHud(); }
   keys.add(k);
   if (k === " " || k === "j") sim?.doJurus();
-  if (k === "g") sim?.gabung();
+  if (k === "g") {
+    if (!sim?.gabung()) showToast("Butuh 3 prajurit sejenis");
+  }
 });
 addEventListener("keyup", (ev) => keys.delete(ev.key.toLowerCase()));
 
@@ -420,6 +441,10 @@ eng.onFrame = (dt) => {
     view.sync(dt);
     hintT = Math.max(0, hintT - dt);
     bannerT = Math.max(0, bannerT - dt);
+    if (toastT > 0) {
+      toastT = Math.max(0, toastT - dt);
+      if (toastT <= 0) ui.querySelector(".toast")?.remove();
+    }
     sound.music(dt);
     if (!ended && ++hudAcc % 6 === 0) renderHud();
   } else if (!sim) {

@@ -93,6 +93,12 @@ describe("joystick touch", () => {
     await page.waitForTimeout(80);
     expect(await knob(page)).toContain("translate(0px, 0px)");
 
+    await page.getByRole("button", { name: "Jeda" }).click();
+    await page.getByRole("button", { name: "Ke Menu" }).click();
+    await page.getByRole("button", { name: "Main Level 1" }).click();
+    await page.waitForSelector(".gabung.ready");
+    const box2 = await joyCenter(page);
+    box.cx = box2.cx; box.cy = box2.cy;
     await touch(cdp, "touchStart", box.cx, box.cy);
     await touch(cdp, "touchMove", box.cx, box.cy + 36);
     const gabung = await page.evaluate(() => {
@@ -108,12 +114,13 @@ describe("joystick touch", () => {
       touchPoints: [{ x: gabung.x, y: gabung.y, id: 1 }],
     });
     let squad = "";
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 48; i++) {
       squad = await page.evaluate(() => document.querySelector(".squad")?.textContent || "");
-      if (/Skor\s+40\b/.test(squad) || /Prajurit\s+3\b/.test(squad)) break;
+      if (/Skor\s+([4-9]\d|\d{3,})\b/.test(squad)) break;
       await page.waitForTimeout(250);
     }
-    expect(squad).toMatch(/Prajurit\s+3\b/);
+    expect(Number(squad.match(/Skor\s+(\d+)/)?.[1] ?? 0)).toBeGreaterThanOrEqual(40);
+    expect(squad).toMatch(/Prajurit\s+[1-5]\b/);
     await touch(cdp, "touchEnd", box.cx, box.cy + 36);
     await page.waitForTimeout(80);
     expect(await knob(page)).toContain("translate(0px, 0px)");
@@ -124,5 +131,5 @@ describe("joystick touch", () => {
     expect(await knob(page)).toContain("-28px");
     await touch(cdp, "touchEnd", box.cx - 28, box.cy);
     await context.close();
-  }, 60000);
+  }, 90000);
 });

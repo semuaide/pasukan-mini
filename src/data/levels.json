@@ -46,7 +46,7 @@
       ],
       "boss": { "name": "Robot Kaleng", "kind": "robot", "x": 0.1, "z": -5.0, "hp": 980 },
       "rewards": { "coins": 180, "books": 3 },
-      "rules": { "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }] }
+      "rules": { "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 3 }] }
     },
     {
       "id": 2,
@@ -89,7 +89,7 @@
       "boss": { "name": "Mobil Remot", "kind": "car", "x": 0, "z": -5.15, "hp": 1120 },
       "rewards": { "coins": 220, "books": 3 },
       "rules": {
-        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 3 }],
         "packs": [
           ["rifle", "rifle", "lobber", "shield"],
           ["rifle", "lobber", "shield", "rifle"],
@@ -142,7 +142,7 @@
       "boss": { "name": "Ketel Uap", "kind": "kettle", "x": 0, "z": -5.2, "hp": 1080 },
       "rewards": { "coins": 260, "books": 3 },
       "rules": {
-        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 3 }],
         "packs": [
           ["rifle", "mortar", "shield", "rifle"],
           ["rifle", "rifle", "shield", "lobber"],
@@ -191,7 +191,7 @@
       "boss": { "name": "Lampu Belajar", "kind": "lamp", "x": 0, "z": -5.05, "hp": 1280 },
       "rewards": { "coins": 300, "books": 3 },
       "rules": {
-        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 3 }],
         "packs": [
           ["sniper", "rifle", "shield", "rifle"],
           ["rifle", "sniper", "shield", "mortar"],
@@ -244,7 +244,7 @@
       "boss": { "name": "Kotak Kejut", "kind": "jack", "x": 0, "z": -5.1, "hp": 1380 },
       "rewards": { "coins": 360, "books": 3 },
       "rules": {
-        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 2 }],
+        "startUnits": [{ "type": "rifle", "n": 3 }, { "type": "shield", "n": 3 }],
         "packs": [
           ["jumper", "rifle", "shield", "rifle"],
           ["jumper", "sniper", "shield", "rifle"],

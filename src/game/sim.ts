@@ -10,7 +10,7 @@ export type SimEvent =
   | { k: "ko"; x: number; z: number; team: Team }
   | { k: "capture"; x: number; z: number; id: number }
   | { k: "recruit"; x: number; z: number }
-  | { k: "merge"; x: number; z: number }
+  | { k: "merge"; x: number; z: number; rank: number; label: string }
   | { k: "jurus"; x: number; z: number }
   | { k: "warn"; x: number; z: number; r: number }
   | { k: "stomp"; x: number; z: number }
@@ -33,6 +33,8 @@ export interface Unit {
   home: number;
   slot: number;
   guardX: number; guardZ: number;
+  shots: number;
+  gather: number;
 }
 
 export interface Zone {
@@ -81,6 +83,18 @@ const STATS: Record<UnitType, { hp: number; spd: number; range: number; dmg: num
   jumper: { hp: 52, spd: 2.7, range: 1.7, dmg: 10, cd: 1.05, r: 0.4 },
 };
 
+function rankHp(rank: number) {
+  if (rank >= 3) return 5.4;
+  if (rank >= 2) return 3.55;
+  return 1;
+}
+
+function rankDmg(rank: number) {
+  if (rank >= 3) return 4.8;
+  if (rank >= 2) return 3.35;
+  return 1;
+}
+
 function counter(att: UnitType, def: UnitType) {
   if (att === "rifle" && def === "shield") return 0.42;
   if (att === "rifle" && def === "tank") return 1.35;
@@ -101,6 +115,7 @@ export class Sim {
   hazards: { x: number; z: number; ox: number; oz: number; r: number; period: number; ax: number; az: number; t: number; hot: boolean }[] = [];
   input = { x: 0, z: 0 };
   events: SimEvent[] = [];
+  mergeJob: { ids: number[]; x: number; z: number; type: UnitType; rank: number; t: number } | null = null;
   status: "run" | "win" | "lose" = "run";
   time = 0;
   nextId = 1;
@@ -146,13 +161,13 @@ export class Sim {
 
   spawn(team: Team, type: UnitType, x: number, z: number, home: number, rank = 1) {
     const st = STATS[type];
-    const mul = rank > 1 ? 2.15 : 1;
+    const mul = rankHp(rank);
     const hpMul = team === "enemy" ? this.challenge * (this.help ? 0.85 : 1) : 1;
     const u: Unit = {
       id: this.nextId++, team, type, rank, x, z, vx: 0, vz: 0,
       hp: st.hp * mul * hpMul, max: st.hp * mul * hpMul, face: team === "ally" ? Math.PI : 0,
       cd: Math.random() * 0.4, flash: 0, dead: 0, home, slot: this.units.filter((q) => q.team === team && q.dead <= 0).length,
-      guardX: x, guardZ: z,
+      guardX: x, guardZ: z, shots: 0, gather: 0,
     };
     this.units.push(u);
     return u;
@@ -162,38 +177,59 @@ export class Sim {
     return this.units.filter((u) => u.dead <= 0 && u.hp > 0 && (!team || u.team === team));
   }
 
-  canMerge() {
-    const bag = new Map<string, number>();
-    for (const u of this.alive("ally")) {
-      if (u.rank >= 2) continue;
-      const k = u.type + u.rank;
-      bag.set(k, (bag.get(k) ?? 0) + 1);
-      if ((bag.get(k) ?? 0) >= 3) return true;
-    }
-    return false;
-  }
-
-  gabung() {
-    if (this.status !== "run") return false;
+  mergeGroups() {
     const groups = new Map<string, Unit[]>();
     for (const u of this.alive("ally")) {
-      if (u.rank >= 2) continue;
-      const k = u.type;
+      if (u.rank >= 3 || u.gather > 0) continue;
+      const k = `${u.type}:${u.rank}`;
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k)!.push(u);
     }
-    for (const list of groups.values()) {
+    return groups;
+  }
+
+  canMerge() {
+    if (this.units.some((u) => u.gather > 0 && u.dead <= 0)) return false;
+    for (const list of this.mergeGroups().values()) if (list.length >= 3) return true;
+    return false;
+  }
+
+  mergeHave() {
+    let best = 0;
+    for (const list of this.mergeGroups().values()) best = Math.max(best, list.length);
+    return best;
+  }
+
+  gabung() {
+    if (this.status !== "run" || !this.canMerge()) return false;
+    for (const list of this.mergeGroups().values()) {
       if (list.length < 3) continue;
       const trio = list.slice(0, 3);
       const x = trio.reduce((a, u) => a + u.x, 0) / 3;
       const z = trio.reduce((a, u) => a + u.z, 0) / 3;
-      trio.forEach((u) => { u.hp = 0; u.dead = 0.01; });
-      this.spawn("ally", trio[0].type, x, z, 0, 2);
-      this.events.push({ k: "merge", x, z });
-      this.score += 40;
+      for (const u of trio) {
+        u.gather = 0.42;
+        u.guardX = x;
+        u.guardZ = z;
+      }
+      this.mergeJob = { ids: trio.map((u) => u.id), x, z, type: trio[0].type, rank: trio[0].rank + 1, t: 0.42 };
       return true;
     }
     return false;
+  }
+
+  private finishMerge() {
+    const job = this.mergeJob;
+    if (!job) return;
+    this.mergeJob = null;
+    for (const id of job.ids) {
+      const u = this.units.find((q) => q.id === id);
+      if (u) { u.hp = 0; u.dead = 0.01; u.gather = 0; }
+    }
+    this.spawn("ally", job.type, job.x, job.z, 0, job.rank);
+    const label = job.rank >= 3 ? "Prajurit Bintang 3!" : "Prajurit Bintang 2!";
+    this.events.push({ k: "merge", x: job.x, z: job.z, rank: job.rank, label });
+    this.score += job.rank >= 3 ? 80 : 40;
   }
 
   doJurus() {
@@ -285,6 +321,19 @@ export class Sim {
       return;
     }
     this.time += dt;
+    if (this.mergeJob) {
+      this.mergeJob.t -= dt;
+      for (const id of this.mergeJob.ids) {
+        const u = this.units.find((q) => q.id === id);
+        if (!u || u.dead > 0) continue;
+        u.gather = Math.max(0, this.mergeJob.t);
+        const dx = this.mergeJob.x - u.x, dz = this.mergeJob.z - u.z;
+        u.x += dx * Math.min(1, dt * 8);
+        u.z += dz * Math.min(1, dt * 8);
+        u.vx = 2.4;
+      }
+      if (this.mergeJob.t <= 0) this.finishMerge();
+    }
     this.hero.jurus = Math.max(0, this.hero.jurus - dt);
     this.hero.inv = Math.max(0, this.hero.inv - dt);
     this.hero.flash = Math.max(0, this.hero.flash - dt * 3);
@@ -362,12 +411,14 @@ export class Sim {
         if (jd > 1.25 && jd < 4.3 && u.cd < 0.25) this.move(u, (jx / jd) * 1.15, (jz / jd) * 1.15, st.r);
       }
 
+      if (u.gather > 0) continue;
+
       const dx = tx - u.x, dz = tz - u.z;
       const dist = Math.hypot(dx, dz);
       const hold = foe ? st.range * 0.82 : 0.35;
       let speed = 0;
       if (dist > hold) {
-        const sp = st.spd * (u.rank > 1 ? 0.92 : 1);
+        const sp = st.spd * (u.rank >= 3 ? 0.96 : u.rank > 1 ? 1.02 : 1);
         this.move(u, (dx / dist) * sp * dt, (dz / dist) * sp * dt, st.r);
         u.face = Math.atan2(dx, dz);
         speed = sp;
@@ -375,8 +426,10 @@ export class Sim {
       u.vx = speed;
 
       if (foe && Math.hypot(foe.x - u.x, foe.z - u.z) <= st.range && u.cd <= 0) {
-        u.cd = st.cd * (u.rank > 1 ? 0.82 : 1);
-        let dmg = st.dmg * (u.rank > 1 ? 1.85 : 1) * counter(u.type, foe.type);
+        u.cd = st.cd * (u.rank >= 3 ? 0.62 : u.rank > 1 ? 0.72 : 1);
+        u.shots++;
+        let dmg = st.dmg * rankDmg(u.rank) * counter(u.type, foe.type);
+        const burst = u.rank > 1 && u.shots % 3 === 0;
         if (foe.type === "shield") {
           const facing = Math.cos(foe.face - Math.atan2(u.x - foe.x, u.z - foe.z));
           if (facing > 0.15) dmg *= 0.45;
@@ -384,6 +437,11 @@ export class Sim {
         if (u.team === "enemy") dmg *= this.challenge * (this.help ? 0.8 : 1);
         this.events.push({ k: "shot", x: u.x, y: u.type === "tank" ? 0.8 : 0.9, z: u.z, tx: foe.x, tz: foe.z, team: u.team });
         this.hurt(foe, dmg, u.team);
+        if (burst) {
+          for (const o of this.alive(foe.team)) {
+            if (o !== foe && Math.hypot(o.x - foe.x, o.z - foe.z) < 1.7) this.hurt(o, dmg * 0.55, u.team);
+          }
+        }
         if (u.type === "mortar") {
           for (const o of this.alive(foe.team)) {
             if (o !== foe && Math.hypot(o.x - foe.x, o.z - foe.z) < 1.2) this.hurt(o, dmg * 0.42, u.team);
@@ -393,7 +451,9 @@ export class Sim {
       } else if (u.team === "ally" && this.boss?.alive && u.cd <= 0 && Math.hypot(this.boss.x - u.x, this.boss.z - u.z) <= st.range + 0.6) {
         u.cd = st.cd;
         this.events.push({ k: "shot", x: u.x, y: 0.9, z: u.z, tx: this.boss.x, tz: this.boss.z, team: "ally" });
-        this.hurtBoss(st.dmg * (u.rank > 1 ? 1.55 : 1) * (u.type === "tank" ? 1.15 : 0.85));
+        u.shots++;
+        const burst = u.rank > 1 && u.shots % 3 === 0;
+        this.hurtBoss(st.dmg * rankDmg(u.rank) * (u.type === "tank" ? 1.15 : 0.85) * (burst ? 1.35 : 1));
       } else if (u.team === "enemy" && !foe && Math.hypot(this.hero.x - u.x, this.hero.z - u.z) <= st.range && u.cd <= 0) {
         u.cd = st.cd;
         this.events.push({ k: "shot", x: u.x, y: 0.9, z: u.z, tx: this.hero.x, tz: this.hero.z, team: "enemy" });
@@ -568,6 +628,8 @@ export class Sim {
       zones: this.captured, zoneMax: this.zones.length,
       jurus: this.hero.jurus, jurusMax: this.help ? 6.5 : 8.5,
       merge: this.canMerge(),
+      mergeHave: this.mergeHave(),
+      merging: !!this.mergeJob,
       allies: this.alive("ally").length,
       boss: this.boss?.alive ? this.boss.hp / this.boss.max : -1,
       bossName: this.level.boss?.name ?? "",

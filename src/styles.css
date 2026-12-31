@@ -117,7 +117,28 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .act.jurus { bottom: calc(118px + var(--sab)); background: radial-gradient(circle at 35% 30%, #c9a0ff, #7a3ad6 70%); }
 .act.gabung { bottom: calc(24px + var(--sab)); background: radial-gradient(circle at 35% 30%, #8be07a, #2f9a3a 72%); }
+.act.gabung.ready {
+  animation: gabung-pulse 0.9s ease-in-out infinite;
+  box-shadow: 0 0 0 3px rgba(255, 224, 138, 0.85), 0 0 22px rgba(240, 193, 74, 0.85);
+}
+.act.gabung .badge-n {
+  position: absolute; top: -4px; right: -2px; min-width: 28px; height: 22px; padding: 0 5px;
+  border-radius: 999px; background: #2a1c12; border: 1px solid #f0c14a;
+  font: 800 11px/22px Fredoka, sans-serif; color: #ffe08a;
+}
+.act.gabung .need { font-size: 10px; line-height: 1; margin-top: 1px; color: #f4ffe8; }
 .act small { font-size: 22px; line-height: 1; }
+@keyframes gabung-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.toast {
+  position: absolute; left: 50%; top: 28%; transform: translateX(-50%);
+  padding: 8px 14px; border-radius: 999px; pointer-events: none;
+  background: rgba(28, 18, 12, 0.88); border: 1px solid rgba(240, 193, 74, 0.7);
+  font: 800 15px Fredoka, sans-serif; color: #ffe08a; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0,0,0,.28);
+}
 .act .ico { width: 28px; height: 28px; }
 .act.cool { filter: grayscale(.4) brightness(.8); }
 .act .cd {

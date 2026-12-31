@@ -15,7 +15,7 @@ export class View {
   marks: THREE.Group[] = [];
   warn: THREE.Mesh | null = null;
   hazardMarks: THREE.Mesh[] = [];
-  nums: { x: number; y: number; z: number; v: number; t: number; color: string }[] = [];
+  nums: { x: number; y: number; z: number; v: number | string; t: number; color: string }[] = [];
 
   constructor(public eng: Engine, public sim: Sim) {
     eng.world.loadRoom(sim.level.layout.room);
@@ -88,8 +88,11 @@ export class View {
         this.eng.parts.burst(e.x, 0.6, e.z, 0x8be07a, 18, 3, 0.5);
         sound.play("recruit");
       } else if (e.k === "merge") {
-        this.eng.fx.sphere(e.x, 0.8, e.z, 0xf0c14a, 1.6, 0.4);
-        this.eng.parts.burst(e.x, 0.8, e.z, 0xffe08a, 30, 4.5, 0.6);
+        this.eng.fx.sphere(e.x, 0.9, e.z, 0xf0c14a, 2.2, 0.5);
+        this.eng.fx.ring(e.x, e.z, 0xffe08a, 0.5, 2.4, 0.45);
+        this.eng.parts.burst(e.x, 1.0, e.z, 0xffe08a, 42, 5.2, 0.75);
+        this.eng.shake = 0.22;
+        this.nums.push({ x: e.x, y: 2.15, z: e.z, v: e.label, t: 0, color: "#ffe08a" });
         sound.play("merge");
       } else if (e.k === "jurus") {
         this.eng.fx.ring(e.x, e.z, 0xf0c14a, 0.8, 3.6, 0.5);
